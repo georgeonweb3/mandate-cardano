@@ -3,7 +3,7 @@
   "walletAddress": "addr_test1wqhdcggjm7rr8k84xpmq58yns9ruex6lp485rukmelsrkugamwngc",
   "walletPolicyId": "2edc2112df8633d8f530760a1c938147cc9b5f0d4f41f2dbcfe03b71",
   "walletTokenName": "6d616e646174652d77616c6c6574",
-  "mandateScriptHash": "d76f76e3673c55e4c317bb77df5bf6584ad981284c12084ef8c584aa",
+  "mandateScriptHash": "4bf0e7fa9d8e9c2758db7cc754c196750da31a8d376e219495a8c30b",
   "allowListScriptHash": "c752aa60e373dbb0c84a50be985396e7a0ae6392b1dbcac6ce7de9e6",
   "settingsAddress": "addr_test1wz4cryyav6jz4gfj49ethf8t4gmnutkq2fm4fnvyyaze8dqd72664",
   "adminKeyHash": "5cbf720ad61b500aa6d36b8c68064a1c1d9bc7d74984527ba1dd9b9d",
@@ -19,5 +19,6 @@
         "cap": 5000000
       }
     ]
-  }
+  },
+  "explorerTxBase": "https://preprod.cardanoscan.io/transaction/"
 }
