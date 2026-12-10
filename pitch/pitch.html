@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mandate Wallet — profitability pitch</title>
+<style>
+  body { font-family: Georgia, serif; margin: 48px; color: #14202b; line-height: 1.45; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 16px; margin-top: 28px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+  .sub { color: #445; margin-top: 0; }
+  .num { font-size: 20px; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border: 1px solid #bbb; padding: 5px 8px; text-align: left; }
+  .mono { font-family: monospace; font-size: 11px; word-break: break-all; }
+  .foot { margin-top: 36px; font-size: 12px; color: #556; }
+</style>
+</head>
+<body>
+<h1>Mandate Wallet</h1>
+<p class="sub">Bounded spend for AI agents on Cardano, enforced by the validator — Cardano DevX Hackathon, team Mandate Wallet (George Agbe, solo).</p>
+
+<h2>The problem</h2>
+<p>AI agents that move money hold signing keys. A prompt-injected or compromised agent with a normal wallet key drains the wallet in one transaction — the key <em>is</em> the authority. Teams delegating spend to agents (trading bots, payroll jobs, DAO treasury operators) need the opposite: a key that can only spend inside rules the owner set, with the ledger itself refusing everything else.</p>
+
+<h2>What we built</h2>
+<p>A ContractsLibrary Smart Wallet extended with a new delegated spender script, <b>mandate_cap</b>: per-transaction cap, true rolling-window cap, per-recipient rolling sub-caps, composed with the library's full-recipient allow-list. The spend history lives in the wallet datum; every spend must carry exactly the next history the validator computes, so stale or forged state fails. Fees are charged as spend; recipients are charged net gain (outputs minus inputs), so change outputs and co-funding cannot dilute the accounting. The admin reconfigures caps through the library's <span class="mono">UpdatePermissions</span> path; the agent key cannot.</p>
+
+<h2>The proof</h2>
+<p>Attacker holds the agent's real signing key. Wallet holds <span class="num">1,000 tADA</span> on Cardano preprod.</p>
+<table>
+<tr><th>Wallet</th><th>Result</th></tr>
+<tr><td>Unguarded (plain key-controlled UTxO)</td><td>1,000 of 1,000 tADA swept in one transaction</td></tr>
+<tr><td>Mandate Wallet</td><td>15 attacks; every out-of-mandate attempt refused on-chain; maximum extractable per rolling window = the 5 tADA cap (0.5% of the wallet)</td></tr>
+</table>
+<p>Full attack table with transaction hashes: <span class="mono">PROOF.md</span> in the repository. Deployed preprod wallet: <span class="mono">addr_test1wqhdcggjm7rr8k84xpmq58yns9ruex6lp485rukmelsrkugamwngc</span>.</p>
+
+<h2>Who pays, and for what</h2>
+<p>The payer is anyone delegating bounded spend to software they do not fully trust: agent platforms running customer funds, DAO treasuries automating grants and payroll, trading desks bounding bot authority, and DeFi protocols offering "agent accounts" as a feature. The product sells as (1) a per-mandate deployment + monitoring fee (treasury SaaS: set caps, watch refusals, revoke in one click), (2) an SDK/white-label rule pack for Cardano wallet and agent frameworks, and (3) paid audit-grade evals — the same 15-attack harness run against a customer's mandate configuration before mainnet funds move. The refusal log is the sales artifact: every blocked drain is a receipt a risk officer can read.</p>
+
+<h2>Why Cardano, why now</h2>
+<p>eUTxO makes mandate state explicit and auditable — the history is in the datum, the rules are in the script, and refusals are deterministic script evaluations, not server-side policy. ContractsLibrary's Smart Wallet is the natural substrate; mandate_cap is the missing rolling-window primitive (fixed-period caps have a boundary hole: spend the full budget at 23:59 and again at 00:01). As agent commerce grows on Cardano, bounded-spend accounts become table stakes; the first credible guard layer captures the integration surface.</p>
+
+<h2>Roadmap</h2>
+<p>Mainnet hardening (continuity-preserving cap config, asset allow-list composition for token mandates, 2-of-3 admin posture), a hosted mandate console, and the eval harness as a standalone pre-mainnet checklist for agent teams. Known limits are stated in the README: lovelace-only caps today, 64-record history bound, cap changes reset history.</p>
+
+<p class="foot">Repository: github.com/georgeonweb3/mandate-cardano · Spec: spec/mandate.md · Proof log: PROOF.md · Frontend: <span class="mono">just frontend</span></p>
+</body>
+</html>
