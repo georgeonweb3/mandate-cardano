@@ -51,9 +51,9 @@ wallet `addr_test1qpwt7us26cd4qz4x6d4cc6qxfgwpmx786aycg5nm58weh8t2rs9hgsc8khwg74
 
 | Step | Tx | State |
 |---|---|---|
-| Settings launch (`settings-init`) | [`c067053e…7923e8`](https://preprod.cardanoscan.io/transaction/c067053e11dc57d20755c882c48de6a23b01ed3a3a0d49af33022b4cb27923e8) | confirmed (waitForTx) |
-| Gift card create `mandate-proof`, 2 tADA | [`060d2dfe…59ddc`](https://preprod.cardanoscan.io/transaction/060d2dfed3cf77618784027e237ad7e943b7e0ebd002af9f876aa827a5d59ddc) | confirmed (waitForTx) |
-| Gift card redeem | pending an egress window (retry loop armed; tx hash lands here on completion) | in flight |
+| Settings launch (`settings-init`) | [`c067053e…7923e8`](https://preprod.cardanoscan.io/transaction/c067053e11dc57d20755c882c48de6a23b01ed3a3a0d49af33022b4cb27923e8) | confirmed, block 5513908 |
+| Gift card create `mandate-proof`, 2 tADA | [`060d2dfe…59ddc`](https://preprod.cardanoscan.io/transaction/060d2dfed3cf77618784027e237ad7e943b7e0ebd002af9f876aa827a5d59ddc) | confirmed, block 5513961 |
+| Gift card redeem | [`353ceff1…34b06`](https://preprod.cardanoscan.io/transaction/353ceff16f6149ba6afbf630cc2e05deb81132d74929891d02c94cdde8f34b06) | confirmed, block 5514121 |
 
 Scaffold Settings instance: address
 `addr_test1wptnls4mmhamp89exd9alx8qh8y90t7zltre6qznlppf0jc5f7akh`, NFT policy
