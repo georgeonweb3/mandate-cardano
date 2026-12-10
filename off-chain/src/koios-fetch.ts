@@ -15,6 +15,8 @@
 // default; pass a token to raise Koios' public rate limits. Script
 // evaluation is local (TxBuilder's OfflineEvaluatorScalus), so this
 // provider's evaluateTx (Koios' Ogmios passthrough) is only a fallback.
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import {
@@ -132,8 +134,11 @@ export class KoiosFetchProvider
     }
     const url = path.startsWith("http") ? path : `${this.baseUrl}/${path}`;
     const debug = process.env.KOIOS_DEBUG === "1";
+    const ferry = process.env.KOIOS_FERRY === "1";
     let lastErr: unknown;
-    for (let attempt = 1; attempt <= 10; attempt++) {
+    // With the ferry armed, fail over to it quickly instead of burning
+    // ten 90 s timeouts per call on a dead egress window.
+    for (let attempt = 1; attempt <= (ferry ? 2 : 10); attempt++) {
       try {
         if (debug) console.error(`[koios] ${path} attempt ${attempt}`);
         const headers: Record<string, string> = { ...(init.headers ?? {}) };
@@ -172,9 +177,95 @@ export class KoiosFetchProvider
         await new Promise((r) => setTimeout(r, Math.min(2000 * attempt, 10_000)));
       }
     }
+    if (ferry) {
+      const value = await this.ferryRequest<T>(path, init, okStatuses, key);
+      this.writeCache(key, value);
+      if (path === "tip") this.tipMemo = { at: Date.now(), value };
+      return value;
+    }
     throw lastErr instanceof Error
       ? lastErr
       : new Error(`Koios ${path} failed after retries: ${String(lastErr)}`);
+  }
+
+  // -- GitHub Actions ferry ---------------------------------------------------
+  // The VM egress proxy stalls in long windows; GitHub's route flickers on
+  // a different cadence. With KOIOS_FERRY=1, a request that cannot get
+  // through directly is dispatched to the cardano-koios-ferry workflow,
+  // which calls Koios from a runner and commits results.json; we pull
+  // until our request id lands. Only pre-signed CBOR crosses for submits;
+  // no keys ever leave this machine.
+  private async ferryRequest<T>(
+    path: string,
+    init: { method?: string; body?: unknown; rawBody?: Uint8Array; headers?: Record<string, string> },
+    okStatuses: number[],
+    key: string,
+  ): Promise<T> {
+    const repo = process.env.KOIOS_FERRY_REPO ?? "georgeonweb3/cardano-koios-ferry";
+    const dir =
+      process.env.KOIOS_FERRY_DIR ??
+      `${process.env.HOME}/workspace/scratch/cardano-devex/prep/ferry`;
+    const id = randomUUID();
+    const debug = process.env.KOIOS_DEBUG === "1";
+    const args = ["workflow", "run", "ferry.yml", "--repo", repo, "-f", `fid=${id}`];
+    if (init.rawBody) {
+      const cbor = [...init.rawBody].map((b) => b.toString(16).padStart(2, "0")).join("");
+      args.push("-f", "mode=submit", "-f", `cbor=${cbor}`);
+    } else {
+      const requests = [
+        {
+          key,
+          method: init.method ?? (init.body !== undefined ? "POST" : "GET"),
+          path,
+          body: init.body ?? "",
+        },
+      ];
+      args.push("-f", "mode=fetch", "-f", `requests=${JSON.stringify(requests)}`);
+    }
+    // Dispatch (gh api rides the same flickering egress; retry until the
+    // run is accepted).
+    let dispatched = false;
+    for (let i = 0; i < 40 && !dispatched; i++) {
+      try {
+        execFileSync("gh", args, { stdio: "pipe", timeout: 120_000 });
+        dispatched = true;
+      } catch {
+        if (debug) console.error(`[ferry] dispatch retry ${i + 1} for ${path}`);
+        await new Promise((r) => setTimeout(r, 20_000));
+      }
+    }
+    if (!dispatched) throw new Error(`ferry dispatch failed for ${path}`);
+    if (debug) console.error(`[ferry] dispatched ${path} as ${id}`);
+    // Poll the ferry repo until our results land.
+    const deadline = Date.now() + 900_000;
+    while (Date.now() < deadline) {
+      try {
+        execFileSync("git", ["-C", dir, "pull", "-q"], { stdio: "pipe", timeout: 120_000 });
+      } catch {
+        // pull flicker; results file may still update next round
+      }
+      try {
+        const doc = JSON.parse(readFileSync(`${dir}/results.json`, "utf-8")) as {
+          id: string;
+          results: { key: string; status: number; json?: unknown; text?: string }[];
+        };
+        if (doc.id === id) {
+          const result = doc.results[0];
+          if (!result || !okStatuses.includes(result.status)) {
+            throw new Error(
+              `Koios ${path} HTTP ${result?.status ?? 0}: ${(result?.text ?? "").slice(0, 200)}`,
+            );
+          }
+          if (result.json !== undefined) return result.json as T;
+          const text = result.text ?? "";
+          return (text ? JSON.parse(text) : undefined) as T;
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.startsWith("Koios ")) throw err;
+      }
+      await new Promise((r) => setTimeout(r, 20_000));
+    }
+    throw new Error(`ferry timed out for ${path}`);
   }
 
   private getJson<T>(path: string): Promise<T> {

@@ -112,6 +112,13 @@ export async function submitAndWait(
       await new Promise((r) => setTimeout(r, 3000));
     }
   }
-  await waitForTx(provider, built.txHash);
+  // Ferry transport (KOIOS_FERRY=1) confirms through GitHub Actions
+  // round-trips, so give confirmation polling a much longer deadline.
+  await waitForTx(
+    provider,
+    built.txHash,
+    undefined,
+    process.env.KOIOS_FERRY === "1" ? 1_800_000 : 180_000,
+  );
   return built.txHash;
 }
