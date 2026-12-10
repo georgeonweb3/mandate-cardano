@@ -198,6 +198,30 @@ async function adversary(): Promise<void> {
     submitAndWait: (built) => submitAndWait(runtime.provider, built),
     loweredCaps: demoCaps(runtime, windowMs(), 2),
     raisedCaps: demoCaps(runtime, windowMs(), 10),
+    unguardedSweep: async () => {
+      // Baseline: the same agent key, a plain UTxO, no mandate. Admin
+      // funds the agent address with 1,000 tADA; the "attacker" (agent
+      // key) sweeps it to the stranger in one transaction.
+      const { output, TxBuilder } = await import("@meshsdk/core");
+      const amount = 1000n * BigInt(TADA);
+      const fundBuilder = new TxBuilder({ network: runtime.network, provider: runtime.provider });
+      const fundTx = await submitAndWait(
+        runtime.provider,
+        await fundBuilder.build(
+          output({ address: runtime.agentAddress, value: { lovelace: amount } }),
+          { payer: runtime.adminWallet },
+        ),
+      );
+      const sweepBuilder = new TxBuilder({ network: runtime.network, provider: runtime.provider });
+      const sweepTx = await submitAndWait(
+        runtime.provider,
+        await sweepBuilder.build(
+          output({ address: runtime.strangerAddress, value: { lovelace: amount - 2_000_000n } }),
+          { payer: runtime.agentWallet },
+        ),
+      );
+      return { fundTx, sweepTx, amount };
+    },
     rebuildWallet: (caps) => {
       const next: MandateDeployment = { ...deployment, caps };
       saveDeployment(next);

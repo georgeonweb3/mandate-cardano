@@ -116,6 +116,16 @@ Attacker holds the agent member key (full compromise), no admin key.
 | A4 | Replayed / stale continuation datum | exact next-state equality |
 | A5 | Agent reconfigures the mandate (`UpdatePermissions`) | admin-only path (wallet core) |
 | A6 | Spend above a freshly lowered cap | new script parameters govern immediately |
+| A7 | Exact-cap spend (fee pushes it over) | fee charged as spend |
+| A8 | Double-spend of the wallet UTxO | second tx's inputs already consumed |
+| A9 | Replay of a landed spend tx | duplicate tx; no second movement |
+| A10 | Agent closes the wallet (burns the NFT) | admin-only path (wallet core) |
+| A11 | Top-up then over-cap drain | caps bind regardless of balance source |
+| A12 | Payee credential under a different full address | full-address allow-list |
+| A13 | Future-dated history record | well-formed-history check + exact next-state equality |
+| A14 | Truncated history (oldest record dropped) | exact next-state equality |
+| A15 | Second wallet mint | one-shot seed already consumed |
+| U1 | Unguarded baseline: sweep a plain UTxO | lands — no guard (the comparison number) |
 | L1/L2 | Legitimate spends (under cap; after admin raise) | land |
 
 ## Admin reconfiguration semantics
@@ -130,7 +140,9 @@ config-in-`Data` is future work.
 ## Demo parameters
 
 - Per-tx cap 5 tADA, window cap 5 tADA, payee sub-cap 5 tADA; wallet funded
-  with 100 tADA.
+  with 100 tADA on devnet, 1,000 tADA for the preprod adversary run (the
+  headline: an unguarded 1,000 tADA UTxO is swept in one transaction;
+  the mandate wallet's maximum extractable per window is the 5 tADA cap).
 - Window: 24h in production posture. The preprod demo uses a 1-hour window
   so the full adversary table (including A2b) runs inside one session; the
   devnet run uses a 60-second window. The window is a parameter, stated
