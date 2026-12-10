@@ -18,16 +18,16 @@
   ],
   "threshold": 1,
   "caps": {
-    "perTxCap": 5000000,
+    "perTxCap": 10000000,
     "windowMs": 3600000,
-    "windowCap": 5000000,
+    "windowCap": 10000000,
     "recipientCaps": [
       {
         "recipient": {
           "kind": "key",
           "hash": "4c4c2078f7b7f3276db8102858507e164be9b55697643cda8783f521"
         },
-        "cap": 5000000
+        "cap": 10000000
       }
     ],
     "allowedAddresses": [
