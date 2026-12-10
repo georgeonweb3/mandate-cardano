@@ -4,6 +4,7 @@ import { config as loadDotenv } from "dotenv";
 import {
   BlockfrostProvider,
   customNetwork,
+  KoiosProvider,
   MeshWallet,
   type NetworkInput,
   YaciProvider,
@@ -30,11 +31,12 @@ export type Network = keyof typeof NETWORK_IDS;
 //     id is needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
 //   • INDEXER_URL absent → talk to a public provider (Blockfrost), which needs
 //     BLOCKFROST_PROJECT_ID.
-export type ChainProvider = BlockfrostProvider | YaciProvider;
+export type ChainProvider = BlockfrostProvider | KoiosProvider | YaciProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
-  | { kind: "blockfrost"; projectId: string };
+  | { kind: "blockfrost"; projectId: string }
+  | { kind: "koios"; network: Network; token?: string };
 
 export type GiftCardEnv = {
   network: Network;
@@ -80,9 +82,15 @@ export function loadEnv(
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
   } else {
     const projectId = process.env.BLOCKFROST_PROJECT_ID ?? "";
-    if (!projectId)
-      missing.push("BLOCKFROST_PROJECT_ID (or start a local devnet: INDEXER_URL)");
-    provider = { kind: "blockfrost", projectId };
+    // No Blockfrost project id: fall back to the Koios public tier
+    // (keyless; KOIOS_TOKEN raises rate limits).
+    provider = projectId
+      ? { kind: "blockfrost", projectId }
+      : {
+          kind: "koios",
+          network,
+          token: process.env.KOIOS_TOKEN || undefined,
+        };
   }
 
   // A signing wallet is needed in both modes.
@@ -107,6 +115,11 @@ export function createProvider(config: ProviderConfig): ChainProvider {
     return config.adminUrl
       ? new YaciProvider(config.url, config.adminUrl)
       : new YaciProvider(config.url);
+  }
+  if (config.kind === "koios") {
+    return config.token
+      ? new KoiosProvider(config.network, config.token)
+      : new KoiosProvider(`https://${config.network}.koios.rest/api/v1`);
   }
   return new BlockfrostProvider(config.projectId);
 }
