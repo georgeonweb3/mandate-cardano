@@ -1,0 +1,37 @@
+{
+  "settingsSeedUtxo": {
+    "txHash": "a712979632af576185f9170c1e816e141a1230c3f63a89eb3b32da442fac0559",
+    "outputIndex": 1
+  },
+  "walletSeedUtxo": {
+    "txHash": "5a0869467d3e0b7dccd99d4c574fa9a941d96a03ce6845cfa3bde806dd009ec7",
+    "outputIndex": 1
+  },
+  "settingsAuthKeyHash": "5cbf720ad61b500aa6d36b8c68064a1c1d9bc7d74984527ba1dd9b9d",
+  "admin": {
+    "kind": "key",
+    "hash": "5cbf720ad61b500aa6d36b8c68064a1c1d9bc7d74984527ba1dd9b9d"
+  },
+  "members": [
+    "c7c82d50eb624a959253f26a94f5bbddac168bdc7c6d75e540ad05df",
+    "5cbf720ad61b500aa6d36b8c68064a1c1d9bc7d74984527ba1dd9b9d"
+  ],
+  "threshold": 1,
+  "caps": {
+    "perTxCap": 5000000,
+    "windowMs": 3600000,
+    "windowCap": 5000000,
+    "recipientCaps": [
+      {
+        "recipient": {
+          "kind": "key",
+          "hash": "4c4c2078f7b7f3276db8102858507e164be9b55697643cda8783f521"
+        },
+        "cap": 5000000
+      }
+    ],
+    "allowedAddresses": [
+      "addr_test1qpxycgrc77mlxfmdhqgzskzs0ctyh6d426tkg0x6s7pl2gwyveutyed4pvlrv399nnkgwtu4scv4q73t5pjyttg0gvkq5l8kj9"
+    ]
+  }
+}

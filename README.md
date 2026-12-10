@@ -12,8 +12,10 @@ member signature can do:
   addresses.
 
 The headline proof: hand the attacker the agent's real signing key on
-preprod. Six attacks, all refused by the ledger. **0 lovelace extracted
-above the mandate** — versus 100 tADA from an unguarded wallet in one
+preprod, against a wallet holding 1,000 tADA. Fifteen attacks, every
+out-of-mandate one refused by the ledger. **0 lovelace extracted above
+the mandate** — maximum extractable per rolling window is the 5 tADA
+cap — versus 1,000 tADA swept from an unguarded wallet in one
 transaction. Full spec: [spec/mandate.md](spec/mandate.md). Dated proof
 log: [PROOF.md](PROOF.md).
 
@@ -25,11 +27,18 @@ log: [PROOF.md](PROOF.md).
 
 | Contract | Address / policy |
 |---|---|
-| Smart Wallet script | _filled at deploy_ |
-| Settings (M-of-N config) | _filled at deploy_ |
-| `mandate_cap` (demo instance) | _filled at deploy_ |
-| `full_recipient_allow_list` | _filled at deploy_ |
-| Wallet NFT policy | _filled at deploy_ |
+| Smart Wallet (wallet UTxO) | `addr_test1wqhdcggjm7rr8k84xpmq58yns9ruex6lp485rukmelsrkugamwngc` |
+| Settings (M-of-N config) | `addr_test1wz4cryyav6jz4gfj49ethf8t4gmnutkq2fm4fnvyyaze8dqd72664` |
+| `mandate_cap` (demo instance) | script hash `d76f76e3673c55e4c317bb77df5bf6584ad981284c12084ef8c584aa` |
+| `full_recipient_allow_list` | script hash `c752aa60e373dbb0c84a50be985396e7a0ae6392b1dbcac6ce7de9e6` |
+| Wallet NFT policy | `2edc2112df8633d8f530760a1c938147cc9b5f0d4f41f2dbcfe03b71` (token name `mandate-wallet`) |
+
+Deployed Dec 10, 2026: settings seed
+`a712979632af576185f9170c1e816e141a1230c3f63a89eb3b32da442fac0559#1`,
+wallet seed
+`5a0869467d3e0b7dccd99d4c574fa9a941d96a03ce6845cfa3bde806dd009ec7#1`.
+Demo mandate: per-tx cap 5 tADA, rolling window cap 5 tADA over a
+1-hour window (24h in production posture), payee sub-cap 5 tADA.
 
 The same addresses are in [frontend/deployment.json](frontend/deployment.json),
 which the frontend reads.
@@ -37,11 +46,27 @@ which the frontend reads.
 ## Adversary proof (preprod)
 
 The adversary table with tx hashes lands in [PROOF.md](PROOF.md) (written by
-`npm run mandate -- adversary`) and renders live in the frontend. Attacks:
-A1 single 50 tADA drain · A2 split drain of 1 tADA payments · A3 payment to
-an unlisted stranger · A4 stale-datum replay (forged empty history) · A5
-agent tries to raise its own cap · A6 spend after the admin lowers the cap.
-Legitimate payments L1/L2 must land.
+`npm run mandate -- adversary`) and renders live in the frontend. Fifteen
+attacks: A1 single 50 tADA drain · A2 split drain · A3 unlisted stranger ·
+A4 stale-datum replay · A5 agent raises its own cap · A6 spend above a
+lowered cap · A7 exact-cap spend (fee pushes over) · A8 double-spend ·
+A9 replay of a landed tx · A10 agent closes the wallet · A11 top-up then
+drain · A12 payee credential under a different full address · A13
+future-dated history · A14 truncated history · A15 second mint. Plus U1,
+the unguarded baseline (same key, plain UTxO, 1,000 tADA swept in one
+transaction), and legitimate payments L1/L2/A6b that must land. The
+fixed-bucket boundary attack (A2b) is covered in the Aiken test suite,
+where time is controllable.
+
+## Real vs simulated
+
+| Layer | Real | Simulated / limited |
+|---|---|---|
+| Chain | Cardano preprod; real validator execution; refusal evidence is script-evaluation rejection plus landed tx hashes | Not mainnet; tADA has no value |
+| Mandate enforcement | Validator-enforced caps, allow-list, exact next-state equality | Rolling-window accounting is datum-state based; concurrent spends serialize on the wallet UTxO (named weakness) |
+| Agent | Attacker holds the agent's real member key | The agent is a scripted spender, not a live LLM (by design: the validator is the guard) |
+| Admin | Real key, real `UpdatePermissions` swaps | Single key in the demo; production posture is a 2-of-3 multisig credential |
+| Provider | Koios keyless reads/submit on preprod (Blockfrost optional) | Faucet tADA only |
 
 ## Quick start
 

@@ -1,1 +1,23 @@
-{"adminKeyHash":"PENDING","agentKeyHash":"PENDING","allowListScriptHash":"PENDING","caps":{"perTxCap":5000000,"recipientCaps":[{"cap":5000000,"recipientKeyHash":"PENDING"}],"windowCap":5000000,"windowMs":86400000},"mandateScriptHash":"PENDING","network":"preprod","payeeAddress":"PENDING","settingsAddress":"PENDING","walletAddress":"addr_test1_PENDING_DEPLOYMENT","walletPolicyId":"PENDING","walletTokenName":"PENDING"}
+{
+  "network": "preprod",
+  "walletAddress": "addr_test1wqhdcggjm7rr8k84xpmq58yns9ruex6lp485rukmelsrkugamwngc",
+  "walletPolicyId": "2edc2112df8633d8f530760a1c938147cc9b5f0d4f41f2dbcfe03b71",
+  "walletTokenName": "6d616e646174652d77616c6c6574",
+  "mandateScriptHash": "d76f76e3673c55e4c317bb77df5bf6584ad981284c12084ef8c584aa",
+  "allowListScriptHash": "c752aa60e373dbb0c84a50be985396e7a0ae6392b1dbcac6ce7de9e6",
+  "settingsAddress": "addr_test1wz4cryyav6jz4gfj49ethf8t4gmnutkq2fm4fnvyyaze8dqd72664",
+  "adminKeyHash": "5cbf720ad61b500aa6d36b8c68064a1c1d9bc7d74984527ba1dd9b9d",
+  "agentKeyHash": "c7c82d50eb624a959253f26a94f5bbddac168bdc7c6d75e540ad05df",
+  "payeeAddress": "addr_test1qpxycgrc77mlxfmdhqgzskzs0ctyh6d426tkg0x6s7pl2gwyveutyed4pvlrv399nnkgwtu4scv4q73t5pjyttg0gvkq5l8kj9",
+  "caps": {
+    "perTxCap": 5000000,
+    "windowMs": 3600000,
+    "windowCap": 5000000,
+    "recipientCaps": [
+      {
+        "recipientKeyHash": "4c4c2078f7b7f3276db8102858507e164be9b55697643cda8783f521",
+        "cap": 5000000
+      }
+    ]
+  }
+}
