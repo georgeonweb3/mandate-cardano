@@ -49,3 +49,7 @@ clean:
     just -f devnet/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'
+
+# Serve the Mandate frontend against Cardano preprod (http://localhost:4173).
+frontend:
+    node frontend/serve.mjs

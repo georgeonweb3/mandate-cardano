@@ -9,3 +9,19 @@
 // bundle.
 export * from "./contract.js";
 export * from "./settings.js";
+
+export * from "./mandate-state.js";
+export {
+  MandateWallet,
+  STATELESS_DATA,
+  WALLET_TOKEN_NAME,
+  decodeWalletSpenders,
+  deriveScripts,
+  launchMandateSettings,
+  mandateCapScript,
+  type MandateCaps,
+  type MandateDeployment,
+  type MandateInput,
+  type MandateProvider,
+  type MandateScripts,
+} from "./mandate.js";

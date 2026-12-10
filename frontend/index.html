@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mandate — spend guard for Cardano agent wallets</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0f14; --card:#121922; --line:#22304a; --text:#e6edf3; --muted:#8b9bb4; --ok:#3fb950; --bad:#f85149; --accent:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  p { color: var(--muted); line-height: 1.5; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > .card { flex:1 1 260px; margin:0; }
+  .big { font-size:26px; font-weight:700; }
+  .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  code, .mono { font-family: ui-monospace, monospace; font-size:12px; word-break: break-all; }
+  table { width:100%; border-collapse: collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  input, select, button { background:#0d1420; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:14px; }
+  button { background:var(--accent); color:#04101f; font-weight:700; border:none; cursor:pointer; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  a { color:var(--accent); }
+  .bar { height:10px; background:#0d1420; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--accent); }
+  .err { color:var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">Cardano preprod · Smart Wallet + mandate_cap</div>
+  <h1>Mandate</h1>
+  <p>An Aegis-style spend guard for Cardano agent wallets. The agent holds a real
+  member key; two delegated validators decide what that key may do:
+  <code>mandate_cap</code> enforces a per-transaction cap, a true rolling-window
+  cap and per-recipient sub-caps, and the library allowlist limits payouts to
+  named addresses. A compromised agent key cannot spend above its mandate —
+  the refusal happens in script evaluation, before any value moves.</p>
+
+  <div id="status" class="card">Loading live preprod state…</div>
+
+  <div class="row">
+    <div class="card"><div class="label">Wallet balance</div><div class="big" id="balance">—</div><div class="mono" id="walletAddr"></div></div>
+    <div class="card"><div class="label">Rolling window used</div><div class="big" id="windowUsed">—</div><div class="bar"><div id="windowBar" style="width:0%"></div></div><div id="windowNote"></div></div>
+    <div class="card"><div class="label">Caps (per-tx / window / sub-cap)</div><div class="big" id="caps">—</div><div id="capsNote"></div></div>
+  </div>
+
+  <h2>Spend history (from the wallet datum)</h2>
+  <div class="card"><table><thead><tr><th>Recorded (UTC)</th><th>Amount</th><th>Recipient credential</th></tr></thead><tbody id="history"><tr><td colspan="3">—</td></tr></tbody></table></div>
+
+  <h2>Simulate a spend</h2>
+  <div class="card">
+    <p>Runs the exact state machine the validator enforces, against the live
+    history above. The fee is charged as spend, so the payout plus fee must
+    fit the caps.</p>
+    <label for="amount">Payout (ADA)</label>
+    <input id="amount" type="number" min="0" step="0.1" value="50" />
+    <label for="recipient">Recipient</label>
+    <select id="recipient"><option value="payee">Approved payee</option><option value="stranger">Unlisted stranger</option></select>
+    <p><button id="simulate">Simulate</button></p>
+    <div id="simResult"></div>
+  </div>
+
+  <h2>Adversary proof (preprod)</h2>
+  <div class="card" id="proof">Loading…</div>
+
+  <h2>Deployment</h2>
+  <div class="card"><table><tbody id="deployment"></tbody></table></div>
+
+  <p>Built for the Cardano DevX Hackathon with cardano-init and
+  ContractsLibrary. Team Mandate (solo: George Agbe). Source and proof log
+  are in the repository README.</p>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
