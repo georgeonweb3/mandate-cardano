@@ -611,7 +611,22 @@ export class KoiosFetchProvider
   }
 
   async get(url: string): Promise<any> {
-    return this.request(url.startsWith("http") ? url : url.replace(/^\//, ""));
+    const path = url.startsWith("http") ? url : url.replace(/^\//, "");
+    // Scaffold code asks Blockfrost-shaped questions through get(); Koios
+    // has no blocks/latest, so answer it from the tip in Blockfrost shape.
+    if (path === "blocks/latest") {
+      const tip = await this.getJson<any[]>("tip");
+      const t = tip[0];
+      return {
+        slot: t.abs_slot,
+        time: t.block_time,
+        hash: t.hash,
+        height: t.block_height,
+        epoch: t.epoch_no,
+        epoch_slot: t.epoch_slot,
+      };
+    }
+    return this.request(path);
   }
 
   // -- IListener -------------------------------------------------------------
