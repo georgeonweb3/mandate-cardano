@@ -57,14 +57,17 @@ saveDeployment(next);
 const agentHash = deserializeAddress(runtime.agentAddress).pubKeyHash;
 const adminHash = deserializeAddress(runtime.adminAddress).pubKeyHash;
 const payeeHash = deserializeAddress(runtime.payeeAddress).pubKeyHash;
+// Scripts for the restored (5 tADA) deployment, not the pre-restore one
+// the wallet object was constructed with.
+const scripts = deriveScripts(next, bundledBlueprint, networkId);
 const doc = {
   network: process.env.CARDANO_NETWORK ?? "preprod",
-  walletAddress: wallet.scripts.walletAddress,
-  walletPolicyId: wallet.scripts.walletPolicy,
-  walletTokenName: wallet.scripts.walletUnit.slice(wallet.scripts.walletPolicy.length),
-  mandateScriptHash: wallet.scripts.mandateHash,
-  allowListScriptHash: wallet.scripts.allowListHash,
-  settingsAddress: wallet.scripts.settingsAddress,
+  walletAddress: scripts.walletAddress,
+  walletPolicyId: scripts.walletPolicy,
+  walletTokenName: scripts.walletUnit.slice(scripts.walletPolicy.length),
+  mandateScriptHash: scripts.mandateHash,
+  allowListScriptHash: scripts.allowListHash,
+  settingsAddress: scripts.settingsAddress,
   adminKeyHash: adminHash,
   agentKeyHash: agentHash,
   payeeAddress: runtime.payeeAddress,
