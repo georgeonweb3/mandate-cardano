@@ -65,6 +65,11 @@ export class KoiosFetchProvider
   readonly network: string;
   private readonly baseUrl: string;
   private readonly token?: string;
+  // Short-lived tip memo: protocol-parameter and cost-model fetches each
+  // re-ask for the tip to learn the epoch; on a flickering egress every
+  // spared request matters. 60 s staleness only shifts validity lower
+  // bounds slightly into the past, which stays valid.
+  private tipMemo?: { at: number; value: unknown };
 
   constructor(network: KoiosNetwork, token?: string) {
     this.network = network;
@@ -112,6 +117,19 @@ export class KoiosFetchProvider
       if (key in cache) return cache[key] as T;
       throw new Error(`FERRY_MISS:${key}`);
     }
+    // Read-through cache for epoch-scoped data: epoch_params (protocol
+    // parameters + cost models) cannot change inside an epoch, so a cached
+    // copy stays correct and spares the flickering egress on every build.
+    if (
+      process.env.KOIOS_CACHE_FILE &&
+      (path.startsWith("epoch_params") || path.startsWith("genesis"))
+    ) {
+      const cache = this.readCache();
+      if (key in cache) return cache[key] as T;
+    }
+    if (path === "tip" && this.tipMemo && Date.now() - this.tipMemo.at < 60_000) {
+      return this.tipMemo.value as T;
+    }
     const url = path.startsWith("http") ? path : `${this.baseUrl}/${path}`;
     const debug = process.env.KOIOS_DEBUG === "1";
     let lastErr: unknown;
@@ -141,6 +159,7 @@ export class KoiosFetchProvider
         }
         const parsed = (text ? JSON.parse(text) : undefined) as T;
         this.writeCache(key, parsed);
+        if (path === "tip") this.tipMemo = { at: Date.now(), value: parsed };
         return parsed;
       } catch (err) {
         lastErr = err;
