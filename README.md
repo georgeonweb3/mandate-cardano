@@ -119,6 +119,47 @@ Real: preprod chain, deployed validators, test ADA, script evaluation by
 the ledger. Simulated: the "agent" is a scripted spender holding a real
 member key; the admin is a single key in the demo.
 
+## Process and AI tooling disclosure
+
+This entry was built by George Agbe (solo) during the hackathon period
+(Dec 10–13, 2026), working with AI coding assistants (Muse) under his
+direction: the assistants wrote and tested code, ran the toolchain, and
+drafted documentation, and George reviewed and owns the result. The
+protocol design, the adversary eval, and every design decision recorded
+in `spec/mandate.md` are the entry's own work, produced in-window; the
+first commit is the untouched cardano-init scaffold, and everything after
+it was built for this hackathon. Open-source components used as-is are
+identified above (ContractsLibrary Smart Wallet, Settings, and
+`full_recipient_allow_list`; Aiken stdlib and fuzz; MeshJS).
+
+## cardano-init / ContractsLibrary feedback (DX notes)
+
+Concrete friction found while building, recorded for the DevX program:
+
+- `cardano-init doctor` was clean and the scaffold's `just build` /
+  `just test` passed out of the box — the fastest path to a green Cardano
+  project we have used.
+- The scaffold generates for the **preview** network by default; this
+  hackathon requires **preprod**. One line in `.env` flips it, but a
+  `--network` flag (or a doctor warning when the generated network
+  differs from a stated target) would save a debugging round.
+- The devnet test leg keys off `yaci-devkit` being on PATH; with the
+  devkit installed off-PATH the leg skips silently instead of reporting
+  "devnet not run". A visible skip reason in the test summary would make
+  CI/local differences obvious.
+- MeshJS's bundled Koios provider could not be used as-is from Node
+  (auth header sent as `Bearer undefined` in base-URL form; transport
+  failures in network form). This repo ships a small fetch-based Koios
+  provider (`off-chain/src/koios-fetch.ts`) so the frontend and CLI run
+  against preprod with no API key; a working keyless Koios path in the
+  scaffold would remove that work for every team.
+- ContractsLibrary's Smart Wallet spec made the composition obvious —
+  the delegated withdraw-0 script model is exactly what `mandate_cap`
+  plugs into. The one sharp edge: caps as compile-time parameters mean
+  a cap change swaps script instances and resets history (documented in
+  Limits above); a datum-carried config option would help guard-style
+  compositions.
+
 ## Repository layout
 
 - `on-chain/` — Aiken validators (`mandate_cap` + library composition).
