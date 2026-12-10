@@ -4,11 +4,17 @@ import { config as loadDotenv } from "dotenv";
 import {
   BlockfrostProvider,
   customNetwork,
-  KoiosProvider,
   MeshWallet,
   type NetworkInput,
   YaciProvider,
 } from "@meshsdk/core";
+
+import { KoiosFetchProvider } from "./koios-fetch.js";
+
+// Mesh 2.0.1's provider error parser does `error.request instanceof
+// XMLHttpRequest`, which throws ReferenceError in Node and masks the real
+// network error. A stub global makes that check evaluate to false.
+(globalThis as Record<string, unknown>).XMLHttpRequest ??= class {};
 
 import { GiftCardContract } from "./contract.js";
 import { chainTime, ProtocolSettings, type SettingsDeployment } from "./settings.js";
@@ -29,9 +35,11 @@ export type Network = keyof typeof NETWORK_IDS;
 //   • INDEXER_URL set → a local devnet is up (e.g. Yaci DevKit). Use a
 //     YaciProvider against its Blockfrost-compatible API; no Blockfrost project
 //     id is needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
-//   • INDEXER_URL absent → talk to a public provider (Blockfrost), which needs
-//     BLOCKFROST_PROJECT_ID.
-export type ChainProvider = BlockfrostProvider | KoiosProvider | YaciProvider;
+//   • BLOCKFROST_PROJECT_ID set → talk to Blockfrost with that project id.
+//   • Neither set → talk to Koios' public tier, which needs no key at all
+//     (KOIOS_TOKEN optionally raises its rate limits). This is the default
+//     public route since Blockfrost stopped accepting new accounts.
+export type ChainProvider = BlockfrostProvider | KoiosFetchProvider | YaciProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
@@ -56,9 +64,10 @@ export type EnvResult =
  * already set in `process.env`.
  *
  * Connecting to a local devnet (INDEXER_URL set): requires MNEMONIC.
- * Connecting to Blockfrost (INDEXER_URL absent): requires BLOCKFROST_PROJECT_ID
- * and MNEMONIC. CARDANO_NETWORK is optional (preview | preprod | mainnet;
- * default preview).
+ * Connecting to a public network: requires MNEMONIC; BLOCKFROST_PROJECT_ID
+ * selects Blockfrost, otherwise Koios' keyless public tier is used
+ * (KOIOS_TOKEN optional). CARDANO_NETWORK is optional (preview | preprod |
+ * mainnet; default preview).
  */
 export function loadEnv(
   envFiles = ["../.env", ".env.local", ".env"],
@@ -75,22 +84,20 @@ export function loadEnv(
   if (!(network in NETWORK_IDS))
     missing.push("CARDANO_NETWORK (one of preview|preprod|mainnet)");
 
-  // The connection seam: a local devnet (INDEXER_URL) wins over Blockfrost.
+  // The connection seam: a local devnet (INDEXER_URL) wins; then an explicit
+  // Blockfrost project id; otherwise Koios' keyless public tier.
   let provider: ProviderConfig;
   if (indexerUrl) {
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
   } else {
-    const projectId = process.env.BLOCKFROST_PROJECT_ID ?? "";
-    // No Blockfrost project id: fall back to the Koios public tier
-    // (keyless; KOIOS_TOKEN raises rate limits).
-    provider = projectId
-      ? { kind: "blockfrost", projectId }
-      : {
-          kind: "koios",
-          network,
-          token: process.env.KOIOS_TOKEN || undefined,
-        };
+    const projectId = (process.env.BLOCKFROST_PROJECT_ID ?? "").trim();
+    if (projectId) {
+      provider = { kind: "blockfrost", projectId };
+    } else {
+      const token = (process.env.KOIOS_TOKEN ?? "").trim();
+      provider = { kind: "koios", network, token: token || undefined };
+    }
   }
 
   // A signing wallet is needed in both modes.
@@ -117,19 +124,9 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       : new YaciProvider(config.url);
   }
   if (config.kind === "koios") {
-    const host = config.network === "mainnet" ? "api" : config.network;
-    const provider = new KoiosProvider(`https://${host}.koios.rest/api/v1`);
-    if (config.token) {
-      // KoiosProvider keeps its axios instance private; the token form of
-      // the constructor only accepts Koios network names, so set the
-      // header through a narrow cast instead.
-      const internals = provider as unknown as {
-        _axiosInstance: { defaults: { headers: { common: Record<string, string> } } };
-      };
-      internals._axiosInstance.defaults.headers.common.Authorization =
-        `Bearer ${config.token}`;
-    }
-    return provider;
+    // Fetch-based Koios provider: Mesh's own KoiosProvider cannot reach
+    // Koios from Node in this environment (see koios-fetch.ts).
+    return new KoiosFetchProvider(config.network, config.token);
   }
   return new BlockfrostProvider(config.projectId);
 }
