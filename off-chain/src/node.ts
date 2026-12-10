@@ -117,9 +117,19 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       : new YaciProvider(config.url);
   }
   if (config.kind === "koios") {
-    return config.token
-      ? new KoiosProvider(config.network, config.token)
-      : new KoiosProvider(`https://${config.network}.koios.rest/api/v1`);
+    const host = config.network === "mainnet" ? "api" : config.network;
+    const provider = new KoiosProvider(`https://${host}.koios.rest/api/v1`);
+    if (config.token) {
+      // KoiosProvider keeps its axios instance private; the token form of
+      // the constructor only accepts Koios network names, so set the
+      // header through a narrow cast instead.
+      const internals = provider as unknown as {
+        _axiosInstance: { defaults: { headers: { common: Record<string, string> } } };
+      };
+      internals._axiosInstance.defaults.headers.common.Authorization =
+        `Bearer ${config.token}`;
+    }
+    return provider;
   }
   return new BlockfrostProvider(config.projectId);
 }
