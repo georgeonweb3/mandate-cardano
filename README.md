@@ -43,6 +43,28 @@ Demo mandate: per-tx cap 5 tADA, rolling window cap 5 tADA over a
 The same addresses are in [frontend/deployment.json](frontend/deployment.json),
 which the frontend reads.
 
+### Scaffold deploy proof (Dec 10, 2026 night)
+
+The cardano-init scaffold flow (contracts-library Settings + gift card)
+deployed end to end on preprod via the keyless Koios route, from the funded
+wallet `addr_test1qpwt7us26cd4qz4x6d4cc6qxfgwpmx786aycg5nm58weh8t2rs9hgsc8khwg742talm9lett47gx553ca2e5wgxp566qhtqyga`:
+
+| Step | Tx | State |
+|---|---|---|
+| Settings launch (`settings-init`) | [`c067053e…7923e8`](https://preprod.cardanoscan.io/transaction/c067053e11dc57d20755c882c48de6a23b01ed3a3a0d49af33022b4cb27923e8) | confirmed (waitForTx) |
+| Gift card create `mandate-proof`, 2 tADA | [`060d2dfe…59ddc`](https://preprod.cardanoscan.io/transaction/060d2dfed3cf77618784027e237ad7e943b7e0ebd002af9f876aa827a5d59ddc) | confirmed (waitForTx) |
+| Gift card redeem | pending an egress window (retry loop armed; tx hash lands here on completion) | in flight |
+
+Scaffold Settings instance: address
+`addr_test1wptnls4mmhamp89exd9alx8qh8y90t7zltre6qznlppf0jc5f7akh`, NFT policy
+`573fc2bbddfbb09cb9334bdf98e0b9c857afc2fac79d0053f84297cb` (token `settings`),
+seed `c5b048f08634cadcf07f080bf913fbf8254ae7b427dcc84083393e715b9f3392#1`
+(record: [off-chain/settings.json](off-chain/settings.json)). Same-night
+verification: `just build` + `just test` green (Aiken 232 checks, off-chain
+23 passed); Koios keyless proof read block 5513899 with 3 cost-model
+languages and the wallet at 7,939.53 tADA. Verify any tx with
+`cd off-chain && npx tsx scripts/verify-txs.ts <txHash>` (Koios `tx_info`).
+
 ## Adversary proof (preprod)
 
 The adversary table with tx hashes lands in [PROOF.md](PROOF.md) (written by
