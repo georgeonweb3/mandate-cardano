@@ -150,6 +150,10 @@ function writeFrontendDeployment(
       windowCap: deployment.caps.windowCap,
       recipientCaps: [{ recipientKeyHash: payeeHash, cap: deployment.caps.recipientCaps[0]?.cap ?? 0 }],
     },
+    // Full deployment (seeds, members, caps — public chain data, no
+    // secrets): the browser frontend re-derives the scripts from it to
+    // build deposit/spend transactions (see src/browser.ts).
+    mandateDeployment: deployment,
   };
   writeFileSync("../frontend/deployment.json", JSON.stringify(doc, null, 2) + "\n");
   console.log("Wrote ../frontend/deployment.json");
