@@ -21,7 +21,7 @@ log: [PROOF.md](PROOF.md).
 
 ## Team
 
-- Team **Mandate** — George Agbe (georgeterlumun3@gmail.com), solo.
+- Team **Mandate Wallet** — George Agbe (georgeterlumun3@gmail.com), solo.
 
 ## Deployed on preprod
 
@@ -106,6 +106,32 @@ just frontend   # http://localhost:4173 — live wallet state, spend simulator,
 
 Hosted frontend (GitHub Pages, same static files):
 https://georgeonweb3.github.io/mandate-cardano/
+
+### Demo (two minutes, no wallet needed)
+
+1. Open the hosted frontend above. The dashboard reads the live preprod
+   wallet state (balance, rolling-window usage, spend history from the
+   wallet datum) through the keyless Koios provider.
+2. In **Simulate a spend**, try 50 ADA to the approved payee: refused
+   (over the per-transaction cap). Try 2 ADA: lands inside the mandate.
+   The simulator runs the exact state machine the validator enforces,
+   fee charged as spend.
+3. Scroll to **Adversary proof (preprod)**: the recorded 15-attack run
+   (A1–A15 refused, L1/A6b/L2 landed, Σ extracted above the mandate = 0)
+   with the same evidence as [PROOF.md](PROOF.md).
+4. With a CIP-30 wallet on Preprod (Eternl/Lace/Yoroi), connect and use
+   the browser-signed deposit/spend buttons; landed proof txs through
+   this code path are tabled below.
+
+![Frontend wallet UI: CIP-30 connect, browser-signed deposit and spend](docs/screenshots/frontend-wallet-ui.png)
+
+![Adversary proof table rendered in the frontend](docs/screenshots/adversary-proof.png)
+
+![Pitch PDF, page 1 (full pitch: pitch/pitch.pdf)](docs/screenshots/pitch-page-1.png)
+
+Screenshots captured Dec 11, 2026 from the local serve of the same
+static files the hosted copy ships; the live balance and history load
+in-browser from Koios on the hosted page.
 
 ### Browser wallet flow (CIP-30)
 
