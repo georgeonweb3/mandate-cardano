@@ -65,6 +65,36 @@
     <div id="simResult"></div>
   </div>
 
+  <h2>Wallet — deposit &amp; spend on preprod</h2>
+  <div class="card">
+    <p>Connect a CIP-30 wallet on <strong>Preprod</strong>. Transactions are
+    built against the deployed Mandate validators above and signed inside
+    your wallet extension — this page never sees a key. Anyone may deposit;
+    only a mandate member key (agent/admin) may spend, and every spend must
+    still pass <code>mandate_cap</code> and the allow-list on-chain.</p>
+    <label for="walletSelect">Wallet</label>
+    <div class="row" style="align-items:end">
+      <select id="walletSelect"><option value="">Scanning…</option></select>
+      <button id="connectWallet" disabled>Connect wallet</button>
+    </div>
+    <p id="walletStatus">Scanning for CIP-30 wallets…</p>
+
+    <label for="depositAmount">Deposit into the Mandate wallet (ADA)</label>
+    <div class="row" style="align-items:end">
+      <input id="depositAmount" type="number" min="0" step="0.1" value="2" />
+      <button id="depositBtn" disabled>Deposit (browser-signed)</button>
+    </div>
+
+    <label for="spendAmount">Spend to the approved payee (ADA)</label>
+    <div class="row" style="align-items:end">
+      <input id="spendAmount" type="number" min="0" step="0.1" value="2" />
+      <button id="spendBtn" disabled>Spend (browser-signed)</button>
+    </div>
+    <p>Payee: <span class="mono" id="spendPayee">—</span></p>
+    <p id="spendNote">Connect a member wallet to spend.</p>
+    <div id="txStatus"></div>
+  </div>
+
   <h2>Adversary proof (preprod)</h2>
   <div class="card" id="proof">Loading…</div>
 
@@ -76,5 +106,6 @@
   are in the repository README.</p>
 </main>
 <script type="module" src="./app.js"></script>
+<script type="module" src="./wallet.bundle.js"></script>
 </body>
 </html>

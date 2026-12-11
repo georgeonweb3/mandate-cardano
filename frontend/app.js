@@ -159,3 +159,11 @@ $("simulate").addEventListener("click", () => {
 main().catch((error) => {
   $("status").innerHTML = `<span class="err">Could not load live state: ${error.message}</span>`;
 });
+
+// The wallet bundle (wallet.bundle.js) fires this after a browser-signed
+// deposit/spend confirms, so the dashboard re-reads the wallet UTxO.
+window.addEventListener("mandate:tx-confirmed", () => {
+  main().catch((error) => {
+    $("status").innerHTML = `<span class="err">Could not refresh live state: ${error.message}</span>`;
+  });
+});

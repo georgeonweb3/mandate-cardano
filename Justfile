@@ -50,6 +50,14 @@ clean:
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'
 
+# Bundle the CIP-30 wallet UI (frontend/wallet.ts + off-chain browser
+# library) into frontend/wallet.bundle.js. Installs the frontend's own
+# bundling deps (esbuild + Node polyfills) when missing.
+frontend-build:
+    @just -f off-chain/Justfile build
+    @if [ ! -d frontend/node_modules ]; then cd frontend && npm install --no-fund --no-audit --loglevel=error; fi
+    node frontend/build.mjs
+
 # Serve the Mandate frontend against Cardano preprod (http://localhost:4173).
-frontend:
+frontend: frontend-build
     node frontend/serve.mjs

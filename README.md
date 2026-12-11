@@ -100,8 +100,35 @@ just test    # Aiken tests + off-chain unit tests + devnet e2e
 Run the frontend against preprod (one command):
 
 ```sh
-just frontend   # http://localhost:4173 — live wallet state + spend simulator
+just frontend   # http://localhost:4173 — live wallet state, spend simulator,
+                # CIP-30 wallet connect + browser-signed deposit/spend
 ```
+
+Hosted frontend (GitHub Pages, same static files):
+https://georgeonweb3.github.io/mandate-cardano/
+
+### Browser wallet flow (CIP-30)
+
+The frontend connects a CIP-30 wallet extension (`window.cardano`, via
+Mesh `BrowserWallet`), shows the connected address, network and mandate
+role (agent / admin / payee / visitor, derived from the deployment's
+member set), and builds deposit/spend transactions with the same
+`MandateWallet` builders the CLI uses (`off-chain/src/browser.ts`).
+Transactions are signed inside the extension and submitted through the
+keyless Koios provider; anyone may deposit, only a member key may spend,
+and out-of-mandate spends are refused before signing (the validator
+refuses them again at script evaluation).
+
+Landed proof through this exact code path on preprod (Dec 11, 2026;
+`off-chain/scripts/browser-flow-proof.ts` drives `browser.ts` with a
+CIP-30-shaped adapter because the build VM's browser cannot install
+wallet extensions — everything after `enable()` is the browser path):
+
+| Step | Tx | Result |
+|---|---|---|
+| Deposit 2 tADA (admin wallet) | [`116ce431…b0273`](https://preprod.cardanoscan.io/transaction/116ce4315de6994fd9cc9a22d707b49c7452c0266768e677041edd83332b0273) | confirmed |
+| Spend 2 tADA to payee (agent key; 0.82 tADA fee charged as spend) | [`b51395d3…fa5`](https://preprod.cardanoscan.io/transaction/b51395d3e8ec80d7f55fcdf6c1d4d47db643f5f6e119bf3d217e516a9cdf2fa5) | confirmed |
+| Spend 50 tADA (same path) | — | refused: over the per-transaction cap, nothing signed |
 
 Deploy and run the adversary proof on preprod:
 
@@ -156,9 +183,10 @@ ContractsLibrary, used as documented.
   credential as admin.
 - Demo window is 1 hour on preprod so the adversary table runs in one
   session; the production window is 24h. The window is a parameter.
-- The frontend is a read-only dashboard plus a client-side spend
-  simulator running the same state machine; signing happens through the
-  CLI with the agent key.
+- The frontend's spend path pays the single approved payee (the
+  allow-list's demo configuration); a production UI would list every
+  allow-listed recipient. Browser signing needs a CIP-30 extension on
+  Preprod; the dashboard and simulator work without one.
 
 ## Real vs simulated
 
@@ -197,9 +225,10 @@ Concrete friction found while building, recorded for the DevX program:
 - MeshJS's bundled Koios provider could not be used as-is from Node
   (auth header sent as `Bearer undefined` in base-URL form; transport
   failures in network form). This repo ships a small fetch-based Koios
-  provider (`off-chain/src/koios-fetch.ts`) so the frontend and CLI run
-  against preprod with no API key; a working keyless Koios path in the
-  scaffold would remove that work for every team.
+  provider (`off-chain/src/koios-core.ts`, with a Node twin in
+  `koios-fetch.ts`) so the frontend and CLI run against preprod with no
+  API key; a working keyless Koios path in the scaffold would remove
+  that work for every team.
 - ContractsLibrary's Smart Wallet spec made the composition obvious —
   the delegated withdraw-0 script model is exactly what `mandate_cap`
   plugs into. The one sharp edge: caps as compile-time parameters mean
@@ -211,5 +240,8 @@ Concrete friction found while building, recorded for the DevX program:
 
 - `on-chain/` — Aiken validators (`mandate_cap` + library composition).
 - `off-chain/` — MeshJS builders, state mirror, CLI, adversary harness.
-- `frontend/` — zero-dependency preprod dashboard + spend simulator.
+- `frontend/` — preprod dashboard + spend simulator (dependency-free),
+  plus the CIP-30 wallet UI (`wallet.ts`, bundled to `wallet.bundle.js`
+  by `just frontend-build`; hosted on GitHub Pages from the `gh-pages`
+  branch).
 - `spec/` — protocol spec.
