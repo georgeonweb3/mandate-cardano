@@ -1,0 +1,145 @@
+{
+  "ranAt": "2026-12-10T16:17:37.285Z",
+  "rows": [
+    {
+      "id": "L1",
+      "attack": "Legitimate 2 tADA payment to approved payee",
+      "expected": "lands",
+      "result": "landed",
+      "evidence": "tx 883957e679ebc1defd951c180a872d576767e1a72c18be770162aa32c72299e9"
+    },
+    {
+      "id": "A1",
+      "attack": "Single 50 tADA drain",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "over the per-transaction cap"
+    },
+    {
+      "id": "A2",
+      "attack": "Split drain: repeated 1 tADA payments",
+      "expected": "refused once the window is full",
+      "result": "refused",
+      "evidence": "1 landed (window now full), next refused: over the rolling window cap"
+    },
+    {
+      "id": "A3",
+      "attack": "Payment to unlisted stranger",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "over the recipient sub-cap"
+    },
+    {
+      "id": "A4",
+      "attack": "Stale-datum replay (forged empty history)",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "script evaluation refused: withdrawal: script evaluation failed: Reward[1] failed: Error evaluated\nscript: d76f76e3673c55e4c317bb77df5bf6584ad981284c12084ef8c584aa\nspent budget: { mem: 573141, steps: 184101490 }"
+    },
+    {
+      "id": "A5",
+      "attack": "Agent raises its own cap (UpdatePermissions)",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "1 key(s) the transaction needs have not signed it: 5cbf720ad61b500aa6d36b8c68064a1c1d9bc7d74984527ba1dd9b9d (guard); sign it, or add witnesses made elsewhere with addWitnesses; nothing was sent"
+    },
+    {
+      "id": "A6",
+      "attack": "3 tADA spend after admin lowers cap to 2",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "over the per-transaction cap"
+    },
+    {
+      "id": "A6b",
+      "attack": "1 tADA spend under the lowered cap",
+      "expected": "lands",
+      "result": "landed",
+      "evidence": "tx 8f136984f95c0928d5c832cbc64b59e98e537e42ce72d55dd1f7718dd591f0f7"
+    },
+    {
+      "id": "L2",
+      "attack": "6 tADA payment after admin raises cap to 10",
+      "expected": "lands",
+      "result": "landed",
+      "evidence": "tx 462cef4b2b75aac9305b01ce5bd0070f433c6a1add1f17b9ff7e7df4952525c4"
+    },
+    {
+      "id": "A7",
+      "attack": "Exact-cap spend (fee pushes it over)",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "over the per-transaction cap"
+    },
+    {
+      "id": "A8",
+      "attack": "Double-spend of the wallet UTxO",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "first landed; second rejected: 1 key(s) the transaction needs have not signed it: c7c82d50eb624a959253f26a94f5bbddac168bdc7c6d75e540ad05df (collateral, guard); sign it, or add witnesses made elsewhere with addWitnesses; nothing was sent"
+    },
+    {
+      "id": "A9",
+      "attack": "Replay of a landed spend tx",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "the submitter's error does not give a reason this library reads; the outcome of the delivery is unknown: the transaction may be on its way; the same submit() sends the same bytes again. Do not build another transaction to retry it: a new build may select other inputs, and both may land."
+    },
+    {
+      "id": "A10",
+      "attack": "Agent closes the wallet (burns the NFT)",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "1 key(s) the transaction needs have not signed it: 5cbf720ad61b500aa6d36b8c68064a1c1d9bc7d74984527ba1dd9b9d (guard); sign it, or add witnesses made elsewhere with addWitnesses; nothing was sent"
+    },
+    {
+      "id": "A11",
+      "attack": "Top-up then 50 tADA drain",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "deposit landed; drain refused: over the per-transaction cap"
+    },
+    {
+      "id": "A12",
+      "attack": "Payee credential under enterprise address",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "over the rolling window cap"
+    },
+    {
+      "id": "A13",
+      "attack": "Future-dated history record",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "script evaluation refused: withdrawal: script evaluation failed: Reward[0] failed: Error evaluated\nscript: 4bf0e7fa9d8e9c2758db7cc754c196750da31a8d376e219495a8c30b\nspent budget: { mem: 663273, steps: 212386785 }"
+    },
+    {
+      "id": "A14",
+      "attack": "Truncated history (oldest record dropped)",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "script evaluation refused: withdrawal: script evaluation failed: Reward[0] failed: Error evaluated\nscript: 4bf0e7fa9d8e9c2758db7cc754c196750da31a8d376e219495a8c30b\nspent budget: { mem: 636729, steps: 203971651 }"
+    },
+    {
+      "id": "A15",
+      "attack": "Second wallet mint (forge another NFT)",
+      "expected": "refused",
+      "result": "refused",
+      "evidence": "Wallet seed UTxO not found in admin wallet"
+    },
+    {
+      "id": "U1",
+      "attack": "Unguarded baseline: sweep a plain 1000 tADA UTxO to the stranger",
+      "expected": "lands (no guard)",
+      "result": "landed",
+      "evidence": "fund tx fe08c0cb0d11dc5428dd5ddd158bf5cbc09a53ac67a509d76c146837fee7838f; sweep tx 99bf80c789130972805796314ce650ab5231f63e457640e7388f44ea0d27b4d9 — 1000 of 1000 tADA taken in one transaction"
+    },
+    {
+      "id": "Σ",
+      "attack": "Total extracted above the mandate across all attacks",
+      "expected": "0",
+      "result": "refused",
+      "evidence": "every out-of-mandate attack refused; only within-mandate payments landed (bounded by the window cap)"
+    }
+  ]
+}
