@@ -13,9 +13,12 @@ member signature can do:
 
 The headline proof: hand the attacker the agent's real signing key on
 preprod, against a wallet holding 1,000 tADA. Fifteen attacks, every
-out-of-mandate one refused by the ledger. **0 lovelace extracted above
-the mandate** — maximum extractable per rolling window is the 5 tADA
-cap — versus 1,000 tADA swept from an unguarded wallet in one
+out-of-mandate one refused — state-forgery attacks (A4/A13/A14) in
+validator script evaluation, cap breaches by the same accounting the
+validator enforces before signing, admin-only actions unsigned because
+the agent key cannot sign them (tier split in [PROOF.md](PROOF.md)).
+**0 lovelace extracted above the mandate** — maximum extractable per
+rolling window is the 5 tADA cap — versus 1,000 tADA swept from an unguarded wallet in one
 transaction. Full spec: [spec/mandate.md](spec/mandate.md). Dated proof
 log: [PROOF.md](PROOF.md).
 
@@ -61,7 +64,7 @@ Scaffold Settings instance: address
 seed `c5b048f08634cadcf07f080bf913fbf8254ae7b427dcc84083393e715b9f3392#1`
 (record: [off-chain/settings.json](off-chain/settings.json)). Same-night
 verification: `just build` + `just test` green (Aiken 232 checks, off-chain
-23 passed); Koios keyless proof read block 5513899 with 3 cost-model
+23 passed that night; final bar is 41, see below); Koios keyless proof read block 5513899 with 3 cost-model
 languages and the wallet at 7,939.53 tADA. Verify any tx with
 `cd off-chain && npx tsx scripts/verify-txs.ts <txHash>` (Koios `tx_info`).
 
@@ -84,7 +87,7 @@ where time is controllable.
 
 | Layer | Real | Simulated / limited |
 |---|---|---|
-| Chain | Cardano preprod; real validator execution; refusal evidence is script-evaluation rejection plus landed tx hashes | Not mainnet; tADA has no value |
+| Chain | Cardano preprod; real validator execution; refusal evidence is tiered in PROOF.md (script-evaluation rejections, pre-signing cap refusals, unsigned admin-only attempts) plus landed tx hashes | Not mainnet; tADA has no value |
 | Mandate enforcement | Validator-enforced caps, allow-list, exact next-state equality | Rolling-window accounting is datum-state based; concurrent spends serialize on the wallet UTxO (named weakness) |
 | Agent | Attacker holds the agent's real member key | The agent is a scripted spender, not a live LLM (by design: the validator is the guard) |
 | Admin | Real key, real `UpdatePermissions` swaps | Single key in the demo; production posture is a 2-of-3 multisig credential |
